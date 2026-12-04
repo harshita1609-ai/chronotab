@@ -6,8 +6,10 @@ const filter = $("filter");
 const entriesList = $("entries");
 const count = $("count");
 const clear = $("clear");
+const filterButtons = [...document.querySelectorAll(".filter-button")];
 let savedEntries = [];
 let recording = true;
+let activeFilter = "all";
 let confirmClearTimer;
 
 function formatAddress(url) {
@@ -25,25 +27,56 @@ function formatTime(value) {
   return Number.isNaN(date.getTime()) ? "Unknown time" : date.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
 }
 
+function getKind(entry) {
+  if (entry.kind) return entry.kind;
+  return "address_bar";
+}
+
+function getLabel(entry) {
+  if (getKind(entry) === "movement") {
+    if (entry.direction === "previous") return "← Previous";
+    if (entry.direction === "next") return "Next →";
+    return "Back/Forward · direction unknown";
+  }
+  return entry.transition === "generated" || entry.transition === "keyword_generated" ? "Address bar · search" : "Address bar · typed";
+}
+
+function matchesMovementFilter(entry) {
+  if (activeFilter === "all") return true;
+  return getKind(entry) === "movement" && entry.direction === activeFilter;
+}
+
 function render() {
   state.classList.toggle("paused", !recording);
   stateText.textContent = recording ? "Recording" : "Paused";
   toggle.textContent = recording ? "Pause recording" : "Resume recording";
+  filterButtons.forEach((button) => {
+    const selected = button.dataset.filter === activeFilter;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+
   const query = filter.value.trim().toLowerCase();
-  const visible = savedEntries.filter((entry) => formatAddress(entry.url).toLowerCase().includes(query));
+  const visible = savedEntries.filter((entry) => {
+    const addressMatch = formatAddress(entry.url).toLowerCase().includes(query);
+    return addressMatch && matchesMovementFilter(entry);
+  });
   count.textContent = `${savedEntries.length} saved · ${visible.length} shown`;
   clear.disabled = savedEntries.length === 0;
   entriesList.replaceChildren();
   if (!visible.length) {
     const empty = document.createElement("li");
     empty.className = "empty";
-    empty.textContent = savedEntries.length ? "No saved addresses match this filter." : "Nothing logged yet. Type a website or search in Chrome’s address bar and press Enter.";
+    if (savedEntries.length) empty.textContent = "No activity matches this filter.";
+    else empty.textContent = "Nothing logged yet. Type a website or search in Chrome’s address bar, then try Back or Forward.";
     entriesList.append(empty);
     return;
   }
+
   visible.forEach((entry) => {
     const item = document.createElement("li");
-    item.className = "entry";
+    const kind = getKind(entry);
+    item.className = `entry${kind === "movement" ? ` movement ${entry.direction || "unknown"}` : ""}`;
     const link = document.createElement("a");
     link.href = entry.url;
     link.target = "_blank";
@@ -53,7 +86,7 @@ function render() {
     const meta = document.createElement("div");
     meta.className = "entry-meta";
     const type = document.createElement("span");
-    type.textContent = entry.transition.replaceAll("_", " ");
+    type.textContent = getLabel(entry);
     const time = document.createElement("span");
     time.textContent = formatTime(entry.time);
     meta.append(type, time);
@@ -76,6 +109,12 @@ toggle.addEventListener("click", async () => {
 });
 
 filter.addEventListener("input", render);
+filterButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    activeFilter = button.dataset.filter;
+    render();
+  });
+});
 
 clear.addEventListener("click", async () => {
   if (!savedEntries.length) return;

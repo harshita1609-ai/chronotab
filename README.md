@@ -84,7 +84,7 @@ Then visit `http://localhost:8000/web/`.
 
 ## Chrome extension (Developer mode)
 
-The `chrome-extension/` folder contains a local-only Chrome extension that logs top-level pages and searches opened from the address bar. It does not read keystrokes or text typed into websites. Entries stay in Chrome's local extension storage; the popup can pause recording, clear the log, filter entries, or export a JSON file.
+The `chrome-extension/` folder contains a local-only Chrome extension that logs top-level pages and searches opened from the address bar, plus browser Back/Forward movements when their direction can be inferred from the tab history it has observed. It does not read keystrokes or text typed into websites. Entries stay in Chrome's local extension storage; the popup has **← Previous** and **Next →** filters for movement events, and can pause recording, clear the log, filter addresses, or export a JSON file. Direction may be unknown for a movement that happened before tracking began or when a tab has repeated addresses.
 
 To load it in Chrome:
 
