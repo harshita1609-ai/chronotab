@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChronoTab Typed History</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="mark">C</span><div><strong>ChronoTab</strong><small>Typed address history</small></div></div>
+    <span id="state" class="state"><i></i><span>Recording</span></span>
+  </header>
+  <section class="privacy">
+    <strong>Saved only on this device</strong>
+    <span>Logs pages and searches opened from the address bar. It does not read text typed into websites.</span>
+  </section>
+  <section class="controls">
+    <button id="toggle" class="primary">Pause recording</button>
+    <button id="export">Export</button>
+  </section>
+  <label class="search-label" for="filter">Search your log</label>
+  <input id="filter" type="search" placeholder="Filter by address or search query">
+  <div class="list-heading"><strong>Recent entries</strong><span id="count">0 saved</span></div>
+  <ol id="entries" aria-live="polite"></ol>
+  <footer>
+    <span id="storage-note">Stored locally in Chrome</span>
+    <button id="clear" class="text-button">Clear log</button>
+  </footer>
+  <script src="popup.js"></script>
+</body>
+</html>

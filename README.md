@@ -81,3 +81,16 @@ Then visit `http://localhost:8000/web/`.
 2. In VS Code, open the Command Palette (`Cmd+Shift+P` on Mac or `Ctrl+Shift+P` on Windows), choose **Git: Clone**, and paste the URL.
 3. Choose a folder where you want the project saved, then select **Open** when VS Code asks.
 4. To run the desktop version, open the VS Code terminal and follow the Python setup above. To work on the web demo, edit files in `web/`.
+
+## Chrome extension (Developer mode)
+
+The `chrome-extension/` folder contains a local-only Chrome extension that logs top-level pages and searches opened from the address bar. It does not read keystrokes or text typed into websites. Entries stay in Chrome's local extension storage; the popup can pause recording, clear the log, filter entries, or export a JSON file.
+
+To load it in Chrome:
+
+1. Clone or update this repository in VS Code.
+2. Open `chrome://extensions` in Chrome and turn on **Developer mode**.
+3. Click **Load unpacked** and select the `chrome-extension` folder from the project.
+4. Pin **ChronoTab Typed History** from Chrome's Extensions menu to open its log.
+
+Chrome will show that the extension can observe page navigation. That access is needed to record address-bar visits and searches. The extension only saves address-bar navigations locally; it has no server connection. Search queries and addresses may contain private information. Keep the extension in your own Chrome profile; pause or clear the log from its popup when you do not want new entries saved.

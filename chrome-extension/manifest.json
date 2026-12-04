@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "ChronoTab Typed History",
+  "version": "1.0.0",
+  "description": "A private, on-device log of pages and searches opened from Chrome's address bar.",
+  "permissions": [
+    "storage",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "ChronoTab Typed History",
+    "default_popup": "popup.html"
+  }
+}
