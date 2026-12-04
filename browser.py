@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import base64
 import sys
+from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import Qt, QUrl
-from PySide6.QtGui import QAction, QColor, QKeySequence, QShortcut
+from PySide6.QtGui import QAction, QColor, QIcon, QKeySequence, QShortcut
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWidgets import (
     QApplication,
@@ -54,13 +56,12 @@ HOME_HTML = """<!DOCTYPE html>
       width: 52px;
       height: 52px;
       border-radius: 14px;
-      background: #2563eb;
-      color: #ffffff;
-      font-size: 1.4rem;
-      font-weight: 800;
+      background: #ffffff;
+      overflow: hidden;
       margin-bottom: 14px;
       box-shadow: 0 6px 18px rgba(37, 99, 235, 0.22);
     }
+    .logo-badge img { width: 100%; height: 100%; display: block; object-fit: cover; }
     h1 {
       margin: 0 0 6px;
       font-size: 1.85rem;
@@ -126,7 +127,7 @@ HOME_HTML = """<!DOCTYPE html>
 </head>
 <body>
   <div class="container">
-    <div class="logo-badge">C</div>
+    <div class="logo-badge"><img src="data:image/png;base64,__CHRONOTAB_LOGO__" alt="ChronoTab"></div>
     <h1>ChronoTab</h1>
     <p class="subtitle">Type any address above or pick a site below to browse.</p>
     <div class="grid">
@@ -294,11 +295,19 @@ QStatusBar {
 """
 
 
+PROJECT_DIR = Path(__file__).resolve().parent
+
+def home_html() -> str:
+    logo = base64.b64encode((PROJECT_DIR / "assets" / "chronotab-logo.png").read_bytes()).decode("ascii")
+    return HOME_HTML.replace("__CHRONOTAB_LOGO__", logo)
+
+
 class ChronoTabBrowser(QMainWindow):
 
 
     def __init__(self) -> None:
         super().__init__()
+        self.setWindowIcon(QIcon(str(PROJECT_DIR / "assets" / "chronotab-logo.png")))
         self.setWindowTitle("ChronoTab — Python Web Browser")
         self.resize(1340, 840)
         self.setStyleSheet(APP_STYLESHEET)
@@ -504,7 +513,7 @@ class ChronoTabBrowser(QMainWindow):
             return
         self._programmatic_nav.add(tab_id)
         if page == DEFAULT_HOME_PAGE:
-            view.setHtml(HOME_HTML, QUrl(DEFAULT_HOME_PAGE))
+            view.setHtml(home_html(), QUrl(DEFAULT_HOME_PAGE))
         else:
             view.load(QUrl(page))
 
