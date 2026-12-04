@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Explore browser tabs, navigation history, and forward-history replacement in the ChronoTab interactive web demo.">
+  <title>ChronoTab — browser history, made visible</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="ChronoTab home"><span class="brand-mark">C</span><span>ChronoTab</span></a>
+    <div class="topbar-note"><span class="live-dot"></span> Interactive browser engine demo</div>
+    <a class="source-link" href="https://github.com/harshita1609-ai/chronotab" target="_blank" rel="noreferrer">View source <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="app-shell">
+    <section class="browser-column" aria-label="ChronoTab demo browser">
+      <div class="window-controls" aria-hidden="true"><i></i><i></i><i></i><span class="window-title">ChronoTab Web Demo</span><span class="window-expand">↗</span></div>
+      <div class="tab-strip" id="tab-strip" role="tablist" aria-label="Open tabs"></div>
+      <div class="toolbar">
+        <button class="icon-button" id="back-button" aria-label="Go back" title="Back (Alt+Left)">←</button>
+        <button class="icon-button" id="forward-button" aria-label="Go forward" title="Forward (Alt+Right)">→</button>
+        <button class="icon-button" id="refresh-button" aria-label="Refresh demo page" title="Refresh">↻</button>
+        <form class="address-form" id="address-form">
+          <span class="lock-icon" aria-hidden="true">⌕</span>
+          <input id="address-input" aria-label="Address" autocomplete="off" spellcheck="false" placeholder="Type a URL, like python.org">
+          <button type="submit" class="go-button" aria-label="Visit address">Go</button>
+        </form>
+        <button class="new-tab-button" id="new-tab-button" title="New tab (Ctrl+T)">＋ <span>New tab</span></button>
+      </div>
+      <div class="browser-content" id="browser-content" aria-live="polite"></div>
+      <footer class="browser-foot"><span>ChronoTab web demo</span><span>History behavior simulator · External pages open separately</span></footer>
+    </section>
+
+    <aside class="inspector" aria-label="Engine inspector">
+      <div class="inspector-head">
+        <div><p class="eyebrow">CHRONOTAB ENGINE</p><h1>Engine Inspector</h1></div>
+        <span class="status-pill" id="consistency-pill"><i></i> <span>6 / 6</span></span>
+      </div>
+      <p class="inspector-intro">See how each tab tracks its own history. Try going Back, then visiting a new page.</p>
+      <div class="inspector-actions"><button class="demo-button" id="demo-button">▶ <span>Run demo</span></button><button class="reset-button" id="reset-button">Reset</button></div>
+
+      <section class="inspector-card" aria-labelledby="state-title">
+        <div class="card-heading"><h2 id="state-title">Active tab state</h2><span class="tab-id" id="active-tab-label">Tab #1</span></div>
+        <div class="current-address" id="current-address">about:home</div>
+        <div class="history-track" id="history-track"></div>
+        <div class="history-legend"><span><i class="legend-back"></i>Back</span><span><i class="legend-current"></i>Current</span><span><i class="legend-forward"></i>Forward</span></div>
+      </section>
+
+      <section class="inspector-card checks-card" aria-labelledby="checks-title">
+        <div class="card-heading"><h2 id="checks-title">Consistency checks</h2><span class="check-count" id="check-count">6 passed</span></div>
+        <ul class="check-list" id="check-list"></ul>
+      </section>
+
+      <section class="inspector-card log-card" aria-labelledby="log-title">
+        <div class="card-heading"><h2 id="log-title">Action log</h2><span class="log-count" id="log-count">0 actions</span></div>
+        <ol class="action-list" id="action-list"></ol>
+      </section>
+    </aside>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

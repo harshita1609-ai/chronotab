@@ -62,3 +62,22 @@ python -m unittest test_engine.py -v
 - `docs/` — feature notes and running guide
 
 ChronoTab is a desktop application. GitHub hosts this source code; GitHub Pages does not run the desktop app as a website.
+
+## Try the web demo
+
+The interactive web version lives in [`web/`](web/) and is published with GitHub Pages. It simulates browser tabs and history in the page; external sites open in a separate tab because many websites block embedding.
+
+To run it locally, open `web/index.html` in a browser, or serve it from the repository root with:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then visit `http://localhost:8000/web/`.
+
+## Clone in VS Code
+
+1. Copy the repository URL: `https://github.com/harshita1609-ai/chronotab.git`
+2. In VS Code, open the Command Palette (`Cmd+Shift+P` on Mac or `Ctrl+Shift+P` on Windows), choose **Git: Clone**, and paste the URL.
+3. Choose a folder where you want the project saved, then select **Open** when VS Code asks.
+4. To run the desktop version, open the VS Code terminal and follow the Python setup above. To work on the web demo, edit files in `web/`.
