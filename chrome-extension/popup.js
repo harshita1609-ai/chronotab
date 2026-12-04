@@ -12,14 +12,13 @@ let recording = true;
 let activeFilter = "all";
 let confirmClearTimer;
 
-function formatAddress(url) {
-  try {
-    const parsed = new URL(url);
-    const path = parsed.pathname === "/" ? "" : parsed.pathname;
-    return `${parsed.hostname}${path}${parsed.search}${parsed.hash}`;
-  } catch {
-    return url;
-  }
+function siteName(url) {
+  try { return new URL(url).hostname.replace(/^www\./i, "") || "Website"; }
+  catch { return "Website"; }
+}
+
+function displayName(entry) {
+  return entry.title || entry.toTitle || siteName(entry.url);
 }
 
 function formatTime(value) {
@@ -28,15 +27,16 @@ function formatTime(value) {
 }
 
 function getKind(entry) {
-  if (entry.kind) return entry.kind;
-  return "address_bar";
+  return entry.kind || "address_bar";
 }
 
 function getLabel(entry) {
   if (getKind(entry) === "movement") {
-    if (entry.direction === "previous") return "← Previous";
-    if (entry.direction === "next") return "Next →";
-    return "Back/Forward · direction unknown";
+    const from = entry.fromTitle || "Previous page";
+    const to = entry.toTitle || displayName(entry);
+    if (entry.direction === "previous") return `Previous · from ${from} → landed on ${to}`;
+    if (entry.direction === "next") return `Next · from ${from} → landed on ${to}`;
+    return `Back/Forward · landed on ${to} (direction unknown)`;
   }
   return entry.transition === "generated" || entry.transition === "keyword_generated" ? "Address bar · search" : "Address bar · typed";
 }
@@ -58,8 +58,8 @@ function render() {
 
   const query = filter.value.trim().toLowerCase();
   const visible = savedEntries.filter((entry) => {
-    const addressMatch = formatAddress(entry.url).toLowerCase().includes(query);
-    return addressMatch && matchesMovementFilter(entry);
+    const searchText = [displayName(entry), entry.fromTitle, entry.toTitle].filter(Boolean).join(" ").toLowerCase();
+    return searchText.includes(query) && matchesMovementFilter(entry);
   });
   count.textContent = `${savedEntries.length} saved · ${visible.length} shown`;
   clear.disabled = savedEntries.length === 0;
@@ -77,12 +77,9 @@ function render() {
     const item = document.createElement("li");
     const kind = getKind(entry);
     item.className = `entry${kind === "movement" ? ` movement ${entry.direction || "unknown"}` : ""}`;
-    const link = document.createElement("a");
-    link.href = entry.url;
-    link.target = "_blank";
-    link.rel = "noreferrer";
-    link.textContent = formatAddress(entry.url);
-    link.title = entry.url;
+    const title = document.createElement("strong");
+    title.className = "entry-title";
+    title.textContent = displayName(entry);
     const meta = document.createElement("div");
     meta.className = "entry-meta";
     const type = document.createElement("span");
@@ -90,7 +87,7 @@ function render() {
     const time = document.createElement("span");
     time.textContent = formatTime(entry.time);
     meta.append(type, time);
-    item.append(link, meta);
+    item.append(title, meta);
     entriesList.append(item);
   });
 }
